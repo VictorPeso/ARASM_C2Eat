@@ -1,0 +1,31 @@
+using System;
+using C2Eat.Domain;
+
+namespace C2Eat.Services
+{
+    /// <summary>
+    /// Holds the current cart and notifies listeners whenever it changes.
+    /// The cart lives in memory only, so it is reset when the app closes.
+    /// </summary>
+    public sealed class CartService
+    {
+        public Cart Cart { get; } = new Cart();
+
+        public event Action Changed;
+
+        public void Add(Dish dish)
+        {
+            Cart.Add(dish);
+            Changed?.Invoke();
+        }
+
+        public void Clear()
+        {
+            if (Cart.IsEmpty)
+                return;
+
+            Cart.Clear();
+            Changed?.Invoke();
+        }
+    }
+}

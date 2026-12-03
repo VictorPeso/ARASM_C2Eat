@@ -41,6 +41,7 @@ namespace C2Eat.Bootstrap
                 dishModelCatalog,
                 new RestaurantSelectionService(),
                 new DishSelectionService(),
+                new CartService(),
                 new SceneNavigator());
             isOwner = true;
             DontDestroyOnLoad(gameObject);

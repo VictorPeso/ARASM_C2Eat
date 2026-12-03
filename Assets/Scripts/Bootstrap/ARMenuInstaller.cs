@@ -13,6 +13,8 @@ namespace C2Eat.Bootstrap
         [SerializeField] private ARMenuHud hud;
         [SerializeField] private DishSelectorBar dishSelector;
         [SerializeField] private DishPresenter dishPresenter;
+        [SerializeField] private CartPopup cartPopup;
+        [SerializeField] private ToastMessage toast;
 
         private AppContext context;
 
@@ -25,7 +27,11 @@ namespace C2Eat.Bootstrap
                 return;
             }
 
-            hud.Show(context.Navigator.GoToRestaurantSelection);
+            hud.Show(LeaveRestaurant, OpenCart, AddSelectedDishToCart);
+            hud.SetAddToCartEnabled(false);
+            hud.SetCartItemCount(context.Cart.Cart.ItemCount);
+            cartPopup.Hide();
+            context.Cart.Changed += OnCartChanged;
 
             Restaurant restaurant = context.RestaurantSelection.SelectedRestaurant;
             if (restaurant == null)
@@ -43,13 +49,46 @@ namespace C2Eat.Bootstrap
 
         private void OnDestroy()
         {
-            if (context != null)
-                context.DishSelection.SelectionChanged -= OnDishSelectionChanged;
+            if (context == null)
+                return;
+
+            context.DishSelection.SelectionChanged -= OnDishSelectionChanged;
+            context.Cart.Changed -= OnCartChanged;
+        }
+
+        private void LeaveRestaurant()
+        {
+            context.Cart.Clear(); // the cart belongs to this restaurant visit
+            context.Navigator.GoToRestaurantSelection();
+        }
+
+        private void AddSelectedDishToCart()
+        {
+            Dish dish = context.DishSelection.SelectedDish;
+            if (dish == null)
+                return;
+
+            context.Cart.Add(dish);
+            toast.Show(UiText.DishAdded(dish.Name));
+            Debug.Log($"[C2Eat] Added to cart: {dish} (items: {context.Cart.Cart.ItemCount}, total: {context.Cart.Cart.Total})");
+        }
+
+        private void OpenCart()
+        {
+            cartPopup.Show(context.Cart.Cart.Lines, context.Cart.Cart.Total);
+        }
+
+        private void OnCartChanged()
+        {
+            hud.SetCartItemCount(context.Cart.Cart.ItemCount);
+            if (cartPopup.IsOpen)
+                cartPopup.Refresh(context.Cart.Cart.Lines, context.Cart.Cart.Total);
         }
 
         private void OnDishSelectionChanged(Dish dish)
         {
             dishSelector.SetSelected(dish);
+            hud.SetAddToCartEnabled(dish != null);
 
             if (dish == null)
             {

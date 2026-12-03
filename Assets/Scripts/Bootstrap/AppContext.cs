@@ -12,6 +12,7 @@ namespace C2Eat.Bootstrap
         public IDishModelProvider DishModels { get; }
         public RestaurantSelectionService RestaurantSelection { get; }
         public DishSelectionService DishSelection { get; }
+        public CartService Cart { get; }
         public SceneNavigator Navigator { get; }
 
         public AppContext(
@@ -19,12 +20,14 @@ namespace C2Eat.Bootstrap
             IDishModelProvider dishModels,
             RestaurantSelectionService restaurantSelection,
             DishSelectionService dishSelection,
+            CartService cart,
             SceneNavigator navigator)
         {
             MenuRepository = menuRepository;
             DishModels = dishModels;
             RestaurantSelection = restaurantSelection;
             DishSelection = dishSelection;
+            Cart = cart;
             Navigator = navigator;
         }
     }
