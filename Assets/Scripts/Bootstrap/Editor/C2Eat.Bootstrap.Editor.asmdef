@@ -1,0 +1,16 @@
+{
+    "name": "C2Eat.Bootstrap.Editor",
+    "rootNamespace": "C2Eat.Bootstrap.Editor",
+    "references": [],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
