@@ -14,3 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: C2Eat.Data::C2Eat.Data.RestaurantDefinition
   id: eetac-dining-hall
   displayName: EETAC dining hall
+  dishes:
+  - {fileID: 11400000, guid: b9a458efed109774cb2bcef0c64f5777, type: 2}
+  - {fileID: 11400000, guid: bcdfbb09b8417b7498fe1ed467f46c03, type: 2}
+  - {fileID: 11400000, guid: 32888516f271bb348a591b605417eecc, type: 2}

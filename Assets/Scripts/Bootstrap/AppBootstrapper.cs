@@ -12,6 +12,7 @@ namespace C2Eat.Bootstrap
     public sealed class AppBootstrapper : MonoBehaviour
     {
         [SerializeField] private MenuDatabase menuDatabase;
+        [SerializeField] private DishModelCatalog dishModelCatalog;
 
         public static AppContext Context { get; private set; }
 
@@ -29,9 +30,17 @@ namespace C2Eat.Bootstrap
                 return;
             }
 
+            if (menuDatabase == null || dishModelCatalog == null)
+            {
+                Debug.LogError("[C2Eat] AppBootstrapper: assign Menu Database and Dish Model Catalog in the Boot scene.", this);
+                return;
+            }
+
             Context = new AppContext(
                 new ScriptableObjectMenuRepository(menuDatabase),
+                dishModelCatalog,
                 new RestaurantSelectionService(),
+                new DishSelectionService(),
                 new SceneNavigator());
             isOwner = true;
             DontDestroyOnLoad(gameObject);

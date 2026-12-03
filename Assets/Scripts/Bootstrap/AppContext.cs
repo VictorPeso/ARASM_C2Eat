@@ -9,13 +9,22 @@ namespace C2Eat.Bootstrap
     public sealed class AppContext
     {
         public IMenuRepository MenuRepository { get; }
+        public IDishModelProvider DishModels { get; }
         public RestaurantSelectionService RestaurantSelection { get; }
+        public DishSelectionService DishSelection { get; }
         public SceneNavigator Navigator { get; }
 
-        public AppContext(IMenuRepository menuRepository, RestaurantSelectionService restaurantSelection, SceneNavigator navigator)
+        public AppContext(
+            IMenuRepository menuRepository,
+            IDishModelProvider dishModels,
+            RestaurantSelectionService restaurantSelection,
+            DishSelectionService dishSelection,
+            SceneNavigator navigator)
         {
             MenuRepository = menuRepository;
+            DishModels = dishModels;
             RestaurantSelection = restaurantSelection;
+            DishSelection = dishSelection;
             Navigator = navigator;
         }
     }

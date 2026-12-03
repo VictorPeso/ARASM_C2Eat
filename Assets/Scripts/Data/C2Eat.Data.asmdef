@@ -2,7 +2,8 @@
     "name": "C2Eat.Data",
     "rootNamespace": "C2Eat.Data",
     "references": [
-        "C2Eat.Domain"
+        "C2Eat.Domain",
+        "C2Eat.Services"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

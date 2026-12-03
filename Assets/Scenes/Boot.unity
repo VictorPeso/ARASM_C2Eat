@@ -149,6 +149,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: C2Eat.Bootstrap::C2Eat.Bootstrap.AppBootstrapper
   menuDatabase: {fileID: 11400000, guid: 0772c8c9648fd774d9fa42b9061866a1, type: 2}
+  dishModelCatalog: {fileID: 11400000, guid: fde940e1b847d9e41bc33d65ef3ca678, type: 2}
 --- !u!4 &1627035982
 Transform:
   m_ObjectHideFlags: 0

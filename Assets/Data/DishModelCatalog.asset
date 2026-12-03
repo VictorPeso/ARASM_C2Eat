@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 94085b539ae01fd408beebddbf9562f8, type: 3}
+  m_Name: DishModelCatalog
+  m_EditorClassIdentifier: C2Eat.Data::C2Eat.Data.DishModelCatalog
+  entries:
+  - modelKey: caesar-salad
+    prefab: {fileID: 7440448099393002235, guid: 7e256b74624fc7843af28378063ee803, type: 3}
+  - modelKey: paella
+    prefab: {fileID: 8242018007808113876, guid: 0a14486b0a249354bbddb86459f39ec0, type: 3}
+  - modelKey: chocolate-cake
+    prefab: {fileID: 8464969654486834613, guid: 011fd11fb534f924c801365381af73fc, type: 3}

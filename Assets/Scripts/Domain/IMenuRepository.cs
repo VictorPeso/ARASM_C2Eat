@@ -9,5 +9,9 @@ namespace C2Eat.Domain
     public interface IMenuRepository
     {
         IReadOnlyList<Restaurant> GetRestaurants();
+
+        /// <summary>Dishes of the given restaurant, in menu order.</summary>
+        /// <exception cref="KeyNotFoundException">The restaurant id is unknown.</exception>
+        IReadOnlyList<Dish> GetDishes(string restaurantId);
     }
 }
