@@ -1,0 +1,19 @@
+{
+    "name": "C2Eat.UI",
+    "rootNamespace": "C2Eat.UI",
+    "references": [
+        "C2Eat.Domain",
+        "C2Eat.Services",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

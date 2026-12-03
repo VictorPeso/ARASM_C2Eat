@@ -1,0 +1,16 @@
+{
+    "name": "C2Eat.Services",
+    "rootNamespace": "C2Eat.Services",
+    "references": [
+        "C2Eat.Domain"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

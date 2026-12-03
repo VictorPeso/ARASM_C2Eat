@@ -1,0 +1,20 @@
+{
+    "name": "C2Eat.Bootstrap",
+    "rootNamespace": "C2Eat.Bootstrap",
+    "references": [
+        "C2Eat.Domain",
+        "C2Eat.Data",
+        "C2Eat.Services",
+        "C2Eat.AR",
+        "C2Eat.UI"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

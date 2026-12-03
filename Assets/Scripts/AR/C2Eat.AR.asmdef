@@ -1,0 +1,20 @@
+{
+    "name": "C2Eat.AR",
+    "rootNamespace": "C2Eat.AR",
+    "references": [
+        "C2Eat.Domain",
+        "C2Eat.Services",
+        "VuforiaScripts"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "Vuforia.Unity.Engine.dll"
+    ],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
