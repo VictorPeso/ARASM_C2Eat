@@ -18,6 +18,8 @@ namespace C2Eat.Bootstrap
         [SerializeField] private ToastMessage toast;
         [SerializeField] private ModeToggle modeToggle;
         [SerializeField] private OwnerPanel ownerPanel;
+        [SerializeField] private ARTrackingMonitor trackingMonitor;
+        [SerializeField] private StatusBanner statusBanner;
 
         private AppContext context;
         private bool ownerMode;
@@ -40,6 +42,9 @@ namespace C2Eat.Bootstrap
             hud.SetCartItemCount(context.Cart.Cart.ItemCount);
             cartPopup.Hide();
             context.Cart.Changed += OnCartChanged;
+            trackingMonitor.Changed += RefreshStatus;
+            dishPresenter.LoadingChanged += RefreshStatus;
+            RefreshStatus();
 
             Restaurant restaurant = context.RestaurantSelection.SelectedRestaurant;
             if (restaurant == null)
@@ -62,6 +67,15 @@ namespace C2Eat.Bootstrap
 
             context.DishSelection.SelectionChanged -= OnDishSelectionChanged;
             context.Cart.Changed -= OnCartChanged;
+            trackingMonitor.Changed -= RefreshStatus;
+            dishPresenter.LoadingChanged -= RefreshStatus;
+        }
+
+        private void RefreshStatus()
+        {
+            ARStatus.For(trackingMonitor.IsCameraRunning, context.DishSelection.SelectedDish != null,
+                trackingMonitor.IsMarkerTracked, dishPresenter.IsLoading, out string text, out bool busy);
+            statusBanner.Show(text, busy);
         }
 
         private void LeaveRestaurant()
@@ -98,6 +112,7 @@ namespace C2Eat.Bootstrap
             dishSelector.SetSelected(dish);
             hud.SetAddToCartEnabled(dish != null);
             RefreshOwnerPanel();
+            RefreshStatus();
 
             if (dish == null)
             {
@@ -112,9 +127,6 @@ namespace C2Eat.Bootstrap
         /// <param name="messageWhenShown">Toast shown once the model is on screen (null for none).</param>
         private async void ShowDishModel(Dish dish, string messageWhenShown)
         {
-            if (context.ModelStore.TryGetModel(dish.Id, out _))
-                toast.Show(UiText.LoadingModel); // uploaded models take a moment to load
-
             bool shown = await dishPresenter.ShowAsync(dish);
             if (shown && messageWhenShown != null && toast != null)
                 toast.Show(messageWhenShown);

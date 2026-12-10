@@ -30,6 +30,8 @@ namespace C2Eat.UI
         public const string SelectDishFirst = "Select a dish to manage its model";
         public const string ChooseGlbFile = "Choose a GLB model";
         public const string LoadingModel = "Loading model...";
+        public const string StartingCamera = "Starting camera...";
+        public const string PointAtMarker = "Point the camera at the menu marker";
         public const string ModelUploaded = "Model uploaded";
         public const string PlaceholderRestored = "Placeholder restored";
         public const string InvalidGlbFile = "Not a valid GLB file";

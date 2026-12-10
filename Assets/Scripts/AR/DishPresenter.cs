@@ -17,10 +17,17 @@ namespace C2Eat.AR
     {
         [SerializeField] private ObserverBehaviour imageTarget;
         [SerializeField] private Transform dishAnchor;
+        [Tooltip("Shown on the marker while a model loads.")]
+        [SerializeField] private GameObject loadingIndicator;
 
         private DishModelFactory factory;
         private GameObject currentModel;
         private int requestVersion;
+
+        public bool IsLoading { get; private set; }
+
+        /// <summary>Raised when <see cref="IsLoading"/> changes.</summary>
+        public event Action LoadingChanged;
 
         public void Initialize(DishModelFactory modelFactory)
         {
@@ -34,6 +41,7 @@ namespace C2Eat.AR
             int version = requestVersion;
 
             GameObject model;
+            SetLoading(true);
             try
             {
                 model = await factory.CreateAsync(dish, dishAnchor);
@@ -41,8 +49,13 @@ namespace C2Eat.AR
             catch (Exception exception)
             {
                 Debug.LogException(exception);
+                if (version == requestVersion && this != null)
+                    SetLoading(false);
                 return false;
             }
+
+            if (version == requestVersion && this != null)
+                SetLoading(false); // a newer request keeps its own loading state
 
             if (model == null)
                 return false;
@@ -70,6 +83,17 @@ namespace C2Eat.AR
             if (currentModel != null)
                 Destroy(currentModel);
             currentModel = null;
+            SetLoading(false);
+        }
+
+        private void SetLoading(bool loading)
+        {
+            if (loadingIndicator != null)
+                loadingIndicator.SetActive(loading);
+            if (IsLoading == loading)
+                return;
+            IsLoading = loading;
+            LoadingChanged?.Invoke();
         }
 
         private void OnDestroy() => requestVersion++;
