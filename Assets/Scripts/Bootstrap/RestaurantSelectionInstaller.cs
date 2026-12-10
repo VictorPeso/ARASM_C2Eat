@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using C2Eat.Domain;
+using C2Eat.Services;
 using C2Eat.UI;
 using UnityEngine;
 
@@ -22,13 +23,9 @@ namespace C2Eat.Bootstrap
             }
 
             IReadOnlyList<Restaurant> restaurants = context.MenuRepository.GetRestaurants();
-            screen.Show(context.MapTiles, restaurants, InitialMapCenter(restaurants), restaurant =>
+            screen.Show(context.MapTiles, restaurants, InitialMapCenter(restaurants),
+                query => RestaurantSearch.Find(restaurants, query), restaurant =>
             {
-                // Provisional until the restaurant card (phase 2): only restaurants with a menu can be entered.
-                if (!restaurant.HasMenu)
-                    return;
-
-                screen.Lock();
                 context.RestaurantSelection.Select(restaurant);
                 Debug.Log($"[C2Eat] Restaurant selected: {restaurant}");
                 context.Navigator.GoToARMenu();

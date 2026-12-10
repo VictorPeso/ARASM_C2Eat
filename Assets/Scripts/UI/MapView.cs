@@ -15,7 +15,7 @@ namespace C2Eat.UI
     /// </summary>
     [RequireComponent(typeof(RectTransform))]
     public sealed class MapView : MonoBehaviour,
-        IPointerDownHandler, IPointerUpHandler, IBeginDragHandler, IDragHandler, IEndDragHandler, IScrollHandler
+        IPointerDownHandler, IPointerUpHandler, IBeginDragHandler, IDragHandler, IEndDragHandler, IScrollHandler, IPointerClickHandler
     {
         [SerializeField] private RectTransform tileLayer;
         [SerializeField] private RectTransform markerLayer;
@@ -51,6 +51,10 @@ namespace C2Eat.UI
         private double zoom;
         private float previousPinchDistance;
         private bool needsRedraw;
+        private bool draggedSincePointerDown;
+
+        /// <summary>Raised when the map itself (not a marker) is clicked without dragging.</summary>
+        public event Action BackgroundClicked;
 
         private double WorldSize => tileSize * Math.Pow(2, zoom);
 
@@ -82,9 +86,25 @@ namespace C2Eat.UI
                 marker.Bind(restaurant.Name, restaurant.HasMenu ? highlightedMarkerColor : markerColor,
                     () => onMarkerClicked(restaurant));
                 (double x, double y) = WebMercator.ToNormalized(restaurant.Location);
-                markers.Add(new PlacedMarker(marker, x, y));
+                markers.Add(new PlacedMarker(restaurant, marker, x, y));
             }
 
+            needsRedraw = true;
+        }
+
+        /// <summary>Enlarges the marker of <paramref name="restaurant"/>; null deselects all.</summary>
+        public void SetSelectedMarker(Restaurant restaurant)
+        {
+            foreach (PlacedMarker placed in markers)
+                placed.Marker.SetSelected(placed.Restaurant == restaurant);
+        }
+
+        /// <summary>Centers the map on <paramref name="location"/> at the given zoom.</summary>
+        public void FocusOn(GeoCoordinate location, double newZoom)
+        {
+            zoom = Math.Max(minZoom, Math.Min(maxZoom, newZoom));
+            (centerX, centerY) = WebMercator.ToNormalized(location);
+            ClampCenter();
             needsRedraw = true;
         }
 
@@ -211,13 +231,20 @@ namespace C2Eat.UI
         public void OnPointerDown(PointerEventData eventData)
         {
             activePointers[eventData.pointerId] = eventData.position;
+            draggedSincePointerDown = false;
             if (activePointers.Count == 2)
                 previousPinchDistance = PinchDistance();
         }
 
         public void OnPointerUp(PointerEventData eventData) => activePointers.Remove(eventData.pointerId);
 
-        public void OnBeginDrag(PointerEventData eventData) { }
+        public void OnBeginDrag(PointerEventData eventData) => draggedSincePointerDown = true;
+
+        public void OnPointerClick(PointerEventData eventData)
+        {
+            if (!draggedSincePointerDown)
+                BackgroundClicked?.Invoke();
+        }
 
         // A drag that starts on a marker sends its pointer-up to the marker, so the pointer is also released here.
         public void OnEndDrag(PointerEventData eventData) => activePointers.Remove(eventData.pointerId);
@@ -304,12 +331,14 @@ namespace C2Eat.UI
 
         private readonly struct PlacedMarker
         {
+            public readonly Restaurant Restaurant;
             public readonly MapMarker Marker;
             public readonly double X;
             public readonly double Y;
 
-            public PlacedMarker(MapMarker marker, double x, double y)
+            public PlacedMarker(Restaurant restaurant, MapMarker marker, double x, double y)
             {
+                Restaurant = restaurant;
                 Marker = marker;
                 X = x;
                 Y = y;
