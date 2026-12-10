@@ -13,6 +13,8 @@ namespace C2Eat.Bootstrap
     {
         [SerializeField] private RestaurantSelectionScreen screen;
 
+        private ILocationProvider location;
+
         private void Start()
         {
             AppContext context = AppBootstrapper.Context;
@@ -22,14 +24,23 @@ namespace C2Eat.Bootstrap
                 return;
             }
 
+            location = context.Location;
             IReadOnlyList<Restaurant> restaurants = context.MenuRepository.GetRestaurants();
             screen.Show(context.MapTiles, restaurants, InitialMapCenter(restaurants),
+                location.HasLocation ? location.CurrentLocation : (GeoCoordinate?)null,
                 query => RestaurantSearch.Find(restaurants, query), restaurant =>
             {
                 context.RestaurantSelection.Select(restaurant);
                 Debug.Log($"[C2Eat] Restaurant selected: {restaurant}");
                 context.Navigator.GoToARMenu();
             });
+            location.LocationChanged += screen.SetUserLocation;
+        }
+
+        private void OnDestroy()
+        {
+            if (location != null)
+                location.LocationChanged -= screen.SetUserLocation;
         }
 
         /// <summary>The map opens on the first restaurant that can be entered.</summary>

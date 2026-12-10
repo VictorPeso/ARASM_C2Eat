@@ -1,3 +1,4 @@
+using System;
 using System.Globalization;
 
 namespace C2Eat.UI
@@ -28,6 +29,16 @@ namespace C2Eat.UI
 
         public static string SearchResult(string name, string cuisine) =>
             $"<b>{name}</b>\n<size=75%><color=#B8B8C0>{cuisine}</color></size>";
+
+        /// <summary>"790 m" below one kilometre (rounded to 10 m), otherwise "1.2 km".</summary>
+        public static string FormatDistance(double meters)
+        {
+            if (meters < 995)
+                return (Math.Round(meters / 10) * 10).ToString("0", CultureInfo.InvariantCulture) + " m";
+            return (meters / 1000).ToString("0.0", CultureInfo.InvariantCulture) + " km";
+        }
+
+        public static string CuisineWithDistance(string cuisine, double meters) => $"{cuisine} · {FormatDistance(meters)}";
 
         public static string DishAdded(string dishName) => $"{dishName} added";
     }

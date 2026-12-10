@@ -2,17 +2,20 @@ using System;
 using C2Eat.Domain;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 namespace C2Eat.UI
 {
     /// <summary>
-    /// Bottom panel with the selected restaurant: name, cuisine and either "Enter" or "Coming soon".
+    /// Bottom panel with the selected restaurant: name, a details line (cuisine, distance)
+    /// and either "Enter" or "Coming soon".
     /// </summary>
     public sealed class RestaurantCard : MonoBehaviour
     {
         [SerializeField] private TMP_Text nameLabel;
-        [SerializeField] private TMP_Text cuisineLabel;
+        [FormerlySerializedAs("cuisineLabel")]
+        [SerializeField] private TMP_Text detailsLabel;
         [SerializeField] private TMP_Text comingSoonLabel;
         [SerializeField] private Button enterButton;
         [SerializeField] private TMP_Text enterLabel;
@@ -31,10 +34,10 @@ namespace C2Eat.UI
 
         /// <param name="onEnter">Called when "Enter" is pressed; only offered for restaurants with a menu.</param>
         /// <param name="onCloseButton">Called when the user closes the card with its close button.</param>
-        public void Show(Restaurant restaurant, Action onEnter, Action onCloseButton)
+        public void Show(Restaurant restaurant, string details, Action onEnter, Action onCloseButton)
         {
             nameLabel.text = restaurant.Name;
-            cuisineLabel.text = restaurant.Cuisine;
+            detailsLabel.text = details;
             comingSoonLabel.text = UiText.ComingSoon;
             enterLabel.text = UiText.Enter;
             onClosed = onCloseButton;
@@ -53,5 +56,7 @@ namespace C2Eat.UI
         }
 
         public void Hide() => gameObject.SetActive(false);
+
+        public bool IsOpen => gameObject.activeSelf;
     }
 }

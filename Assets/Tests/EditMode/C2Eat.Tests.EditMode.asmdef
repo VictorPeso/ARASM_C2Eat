@@ -6,7 +6,8 @@
         "UnityEditor.TestRunner",
         "C2Eat.Domain",
         "C2Eat.Data",
-        "C2Eat.Services"
+        "C2Eat.Services",
+        "C2Eat.UI"
     ],
     "includePlatforms": [
         "Editor"

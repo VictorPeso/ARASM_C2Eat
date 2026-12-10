@@ -20,6 +20,8 @@ namespace C2Eat.UI
         [SerializeField] private RectTransform tileLayer;
         [SerializeField] private RectTransform markerLayer;
         [SerializeField] private MapMarker markerPrefab;
+        [Tooltip("The user's position dot, drawn between the tiles and the restaurant markers.")]
+        [SerializeField] private RectTransform userLocationMarker;
 
         [Header("Appearance")]
         [Tooltip("On-screen size of one map tile, in canvas units (tile images are 256 px).")]
@@ -52,6 +54,8 @@ namespace C2Eat.UI
         private float previousPinchDistance;
         private bool needsRedraw;
         private bool draggedSincePointerDown;
+        private bool hasUserLocation;
+        private double userX, userY;
 
         /// <summary>Raised when the map itself (not a marker) is clicked without dragging.</summary>
         public event Action BackgroundClicked;
@@ -62,6 +66,7 @@ namespace C2Eat.UI
         {
             viewport = (RectTransform)transform;
             rootCanvas = GetComponentInParent<Canvas>().rootCanvas;
+            userLocationMarker.gameObject.SetActive(false); // shown once a location arrives
         }
 
         public void Initialize(IMapTileSource source, GeoCoordinate center, double initialZoom)
@@ -105,6 +110,41 @@ namespace C2Eat.UI
             zoom = Math.Max(minZoom, Math.Min(maxZoom, newZoom));
             (centerX, centerY) = WebMercator.ToNormalized(location);
             ClampCenter();
+            needsRedraw = true;
+        }
+
+        /// <summary>Centers the map on <paramref name="location"/> keeping the current zoom.</summary>
+        public void CenterOn(GeoCoordinate location) => FocusOn(location, zoom);
+
+        /// <summary>
+        /// Centers the map between two points with the largest zoom that shows both,
+        /// leaving <paramref name="margin"/> canvas units free around them.
+        /// </summary>
+        public void FitToShow(GeoCoordinate first, GeoCoordinate second, float margin)
+        {
+            (double x1, double y1) = WebMercator.ToNormalized(first);
+            (double x2, double y2) = WebMercator.ToNormalized(second);
+            Rect area = viewport.rect;
+            double usableWidth = Math.Max(1, area.width - 2 * margin);
+            double usableHeight = Math.Max(1, area.height - 2 * margin);
+
+            // At zoom z the world measures tileSize * 2^z, so the span fits when span * tileSize * 2^z <= usable size.
+            double spanX = Math.Max(1e-9, Math.Abs(x2 - x1));
+            double spanY = Math.Max(1e-9, Math.Abs(y2 - y1));
+            double fitZoom = Math.Min(Math.Log(usableWidth / (spanX * tileSize), 2), Math.Log(usableHeight / (spanY * tileSize), 2));
+
+            zoom = Math.Max(minZoom, Math.Min(maxZoom, fitZoom));
+            centerX = (x1 + x2) / 2;
+            centerY = (y1 + y2) / 2;
+            ClampCenter();
+            needsRedraw = true;
+        }
+
+        public void SetUserLocation(GeoCoordinate location)
+        {
+            (userX, userY) = WebMercator.ToNormalized(location);
+            hasUserLocation = true;
+            userLocationMarker.gameObject.SetActive(true);
             needsRedraw = true;
         }
 
@@ -187,6 +227,11 @@ namespace C2Eat.UI
         private void PlaceMarkers()
         {
             double worldSize = WorldSize;
+            if (hasUserLocation)
+                userLocationMarker.anchoredPosition = new Vector2(
+                    (float)((userX - centerX) * worldSize),
+                    (float)(-(userY - centerY) * worldSize));
+
             foreach (PlacedMarker placed in markers)
             {
                 placed.Marker.RectTransform.anchoredPosition = new Vector2(
