@@ -1,11 +1,7 @@
 {
     "name": "C2Eat.Bootstrap.Editor",
     "rootNamespace": "C2Eat.Bootstrap.Editor",
-    "references": [
-        "C2Eat.Domain",
-        "C2Eat.Data",
-        "C2Eat.Services"
-    ],
+    "references": [],
     "includePlatforms": [
         "Editor"
     ],

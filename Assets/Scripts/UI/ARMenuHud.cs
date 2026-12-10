@@ -7,6 +7,7 @@ namespace C2Eat.UI
 {
     /// <summary>
     /// Screen-space controls shown over the AR camera view: Back, Cart and Add to cart.
+    /// Cart and Add to cart are customer controls and are hidden in Owner mode.
     /// </summary>
     public sealed class ARMenuHud : MonoBehaviour
     {
@@ -39,5 +40,12 @@ namespace C2Eat.UI
         public void SetCartItemCount(int itemCount) => cartLabel.text = UiText.CartButton(itemCount);
 
         public void SetAddToCartEnabled(bool enabled) => addToCartButton.interactable = enabled;
+
+        /// <summary>Owner mode hides the customer controls (cart and add to cart).</summary>
+        public void SetOwnerMode(bool ownerMode)
+        {
+            cartButton.gameObject.SetActive(!ownerMode);
+            addToCartButton.gameObject.SetActive(!ownerMode);
+        }
     }
 }

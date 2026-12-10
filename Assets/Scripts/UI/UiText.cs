@@ -21,6 +21,18 @@ namespace C2Eat.UI
         public const string EmptyCart = "Your cart is empty";
         public const string Total = "Total";
         public const string Close = "Close";
+        public const string Customer = "Customer";
+        public const string Owner = "Owner";
+        public const string UploadModel = "Upload model";
+        public const string RestorePlaceholder = "Restore placeholder";
+        public const string Scale = "Scale";
+        public const string Reset = "Reset";
+        public const string SelectDishFirst = "Select a dish to manage its model";
+        public const string ChooseGlbFile = "Choose a GLB model";
+        public const string LoadingModel = "Loading model...";
+        public const string ModelUploaded = "Model uploaded";
+        public const string PlaceholderRestored = "Placeholder restored";
+        public const string InvalidGlbFile = "Not a valid GLB file";
 
         public static string FormatPrice(decimal price) =>
             "€" + price.ToString("0.00", CultureInfo.InvariantCulture);
@@ -39,6 +51,15 @@ namespace C2Eat.UI
         }
 
         public static string CuisineWithDistance(string cuisine, double meters) => $"{cuisine} · {FormatDistance(meters)}";
+
+        public static string Percent(int value) => value.ToString(CultureInfo.InvariantCulture) + " %";
+
+        public static string OwnerStatus(string dishName, bool hasUploadedModel, bool uploadAvailable)
+        {
+            string model = hasUploadedModel ? "Scanned model" : "Placeholder model";
+            string status = $"<b>{dishName}</b> · {model}";
+            return uploadAvailable ? status : status + "\n<size=80%>Upload not available on this device</size>";
+        }
 
         public static string DishAdded(string dishName) => $"{dishName} added";
     }

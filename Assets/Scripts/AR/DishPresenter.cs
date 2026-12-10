@@ -1,4 +1,5 @@
 using System;
+using System.Threading.Tasks;
 using C2Eat.Domain;
 using UnityEngine;
 using Vuforia;
@@ -26,7 +27,8 @@ namespace C2Eat.AR
             factory = modelFactory ?? throw new ArgumentNullException(nameof(modelFactory));
         }
 
-        public async void Show(Dish dish)
+        /// <returns>True if the dish's model is now shown; false if there was none, or another dish was chosen meanwhile.</returns>
+        public async Task<bool> ShowAsync(Dish dish)
         {
             Clear();
             int version = requestVersion;
@@ -39,19 +41,27 @@ namespace C2Eat.AR
             catch (Exception exception)
             {
                 Debug.LogException(exception);
-                return;
+                return false;
             }
 
             if (model == null)
-                return;
+                return false;
             if (version != requestVersion || this == null) // another dish was chosen, or the scene was left
             {
                 Destroy(model);
-                return;
+                return false;
             }
 
             currentModel = model;
             SetVisible(currentModel, IsTargetTracked());
+            return true;
+        }
+
+        /// <summary>Rescales the current model if it is an uploaded one (placeholders keep their size).</summary>
+        public void SetUploadedModelScale(float scale)
+        {
+            if (currentModel != null && currentModel.GetComponent<GltfImportOwner>() != null)
+                currentModel.transform.localScale = Vector3.one * scale;
         }
 
         public void Clear()

@@ -17,6 +17,7 @@ namespace C2Eat.Bootstrap
         public IMapTileSource MapTiles { get; }
         public ILocationProvider Location { get; }
         public IModelStore ModelStore { get; }
+        public IModelFilePicker ModelFilePicker { get; }
 
         public AppContext(
             IMenuRepository menuRepository,
@@ -27,7 +28,8 @@ namespace C2Eat.Bootstrap
             SceneNavigator navigator,
             IMapTileSource mapTiles,
             ILocationProvider location,
-            IModelStore modelStore)
+            IModelStore modelStore,
+            IModelFilePicker modelFilePicker)
         {
             MenuRepository = menuRepository;
             DishModels = dishModels;
@@ -38,6 +40,7 @@ namespace C2Eat.Bootstrap
             MapTiles = mapTiles;
             Location = location;
             ModelStore = modelStore;
+            ModelFilePicker = modelFilePicker;
         }
     }
 }

@@ -1,5 +1,6 @@
 using C2Eat.AR;
 using C2Eat.Domain;
+using C2Eat.Services;
 using C2Eat.UI;
 using UnityEngine;
 
@@ -15,8 +16,11 @@ namespace C2Eat.Bootstrap
         [SerializeField] private DishPresenter dishPresenter;
         [SerializeField] private CartPopup cartPopup;
         [SerializeField] private ToastMessage toast;
+        [SerializeField] private ModeToggle modeToggle;
+        [SerializeField] private OwnerPanel ownerPanel;
 
         private AppContext context;
+        private bool ownerMode;
 
         private void Start()
         {
@@ -29,6 +33,9 @@ namespace C2Eat.Bootstrap
 
             dishPresenter.Initialize(new DishModelFactory(context.DishModels, context.ModelStore));
             hud.Show(LeaveRestaurant, OpenCart, AddSelectedDishToCart);
+            modeToggle.Show(ownerMode, SetOwnerMode);
+            ownerPanel.Show(UploadModelForSelectedDish, RestorePlaceholderForSelectedDish, StepModelScale);
+            SetOwnerMode(false); // every visit starts in Customer mode
             hud.SetAddToCartEnabled(false);
             hud.SetCartItemCount(context.Cart.Cart.ItemCount);
             cartPopup.Hide();
@@ -90,6 +97,7 @@ namespace C2Eat.Bootstrap
         {
             dishSelector.SetSelected(dish);
             hud.SetAddToCartEnabled(dish != null);
+            RefreshOwnerPanel();
 
             if (dish == null)
             {
@@ -97,8 +105,100 @@ namespace C2Eat.Bootstrap
                 return;
             }
 
-            dishPresenter.Show(dish);
+            ShowDishModel(dish, null);
             Debug.Log($"[C2Eat] Dish shown: {dish}");
+        }
+
+        /// <param name="messageWhenShown">Toast shown once the model is on screen (null for none).</param>
+        private async void ShowDishModel(Dish dish, string messageWhenShown)
+        {
+            if (context.ModelStore.TryGetModel(dish.Id, out _))
+                toast.Show(UiText.LoadingModel); // uploaded models take a moment to load
+
+            bool shown = await dishPresenter.ShowAsync(dish);
+            if (shown && messageWhenShown != null && toast != null)
+                toast.Show(messageWhenShown);
+        }
+
+        // ---------- Owner mode ----------
+
+        private void SetOwnerMode(bool enabled)
+        {
+            ownerMode = enabled;
+            hud.SetOwnerMode(enabled);
+            ownerPanel.SetVisible(enabled);
+            if (enabled)
+                cartPopup.Hide();
+            RefreshOwnerPanel();
+            Debug.Log($"[C2Eat] {(enabled ? "Owner" : "Customer")} mode");
+        }
+
+        private void RefreshOwnerPanel()
+        {
+            if (!ownerMode)
+                return;
+
+            Dish dish = context.DishSelection.SelectedDish;
+            if (dish == null)
+            {
+                ownerPanel.ShowNoDishSelected();
+                return;
+            }
+
+            bool hasUpload = context.ModelStore.TryGetModel(dish.Id, out StoredModel model);
+            ownerPanel.ShowDish(dish.Name, hasUpload, ModelScale.ToPercent(hasUpload ? model.Scale : ModelScale.Default),
+                context.ModelFilePicker.IsAvailable);
+        }
+
+        private void UploadModelForSelectedDish()
+        {
+            Dish dish = context.DishSelection.SelectedDish;
+            if (dish == null)
+                return;
+
+            string path = context.ModelFilePicker.PickGlbFile($"{UiText.ChooseGlbFile}: {dish.Name}");
+            if (path == null)
+                return; // cancelled
+
+            try
+            {
+                context.ModelStore.SaveModel(dish.Id, path);
+            }
+            catch (InvalidModelFileException exception)
+            {
+                Debug.LogWarning($"[C2Eat] Upload rejected: {exception.Message}");
+                toast.Show(UiText.InvalidGlbFile);
+                return;
+            }
+
+            Debug.Log($"[C2Eat] Model uploaded for {dish}: {path}");
+            RefreshOwnerPanel();
+            ShowDishModel(dish, UiText.ModelUploaded);
+        }
+
+        private void RestorePlaceholderForSelectedDish()
+        {
+            Dish dish = context.DishSelection.SelectedDish;
+            if (dish == null)
+                return;
+
+            context.ModelStore.RemoveModel(dish.Id);
+            Debug.Log($"[C2Eat] Placeholder restored for {dish}");
+            RefreshOwnerPanel();
+            ShowDishModel(dish, UiText.PlaceholderRestored);
+        }
+
+        /// <param name="direction">-1 smaller, +1 larger, 0 back to 100 %.</param>
+        private void StepModelScale(int direction)
+        {
+            Dish dish = context.DishSelection.SelectedDish;
+            if (dish == null || !context.ModelStore.TryGetModel(dish.Id, out StoredModel model))
+                return;
+
+            float scale = direction == 0 ? ModelScale.Default : ModelScale.StepFrom(model.Scale, direction);
+            context.ModelStore.SetScale(dish.Id, scale);
+            dishPresenter.SetUploadedModelScale(scale);
+            RefreshOwnerPanel();
         }
     }
 }
