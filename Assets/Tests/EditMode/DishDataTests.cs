@@ -157,7 +157,7 @@ namespace C2Eat.Tests.EditMode
         private MenuDatabase CreateDatabase(params DishDefinition[] dishes)
         {
             var restaurant = ScriptableObject.CreateInstance<RestaurantDefinition>();
-            restaurant.Configure("r1", "Restaurant");
+            restaurant.Configure("r1", "Restaurant", "Test", 41.0, 2.0);
             restaurant.SetDishes(dishes);
             temporaryAssets.Add(restaurant);
 

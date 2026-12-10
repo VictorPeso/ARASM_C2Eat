@@ -14,3 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: C2Eat.Data::C2Eat.Data.MenuDatabase
   restaurants:
   - {fileID: 11400000, guid: bd6f0fd1df6f37248a9c3c544f256c71, type: 2}
+  - {fileID: 11400000, guid: 1c95bf60ceb98e14aae0bc27bed1273d, type: 2}
+  - {fileID: 11400000, guid: 7ea256aa3a9f89441a47b698b21d7b9d, type: 2}
+  - {fileID: 11400000, guid: 976d5ff34bd63fc4baa261aa82675b19, type: 2}
+  - {fileID: 11400000, guid: b64c43bf746109d468a4eae3e2d9fb18, type: 2}
+  - {fileID: 11400000, guid: 60da641222b7e6347b8fec01f464b4f9, type: 2}
+  - {fileID: 11400000, guid: 27cd5720a1b54444e894ba1562acaa6f, type: 2}

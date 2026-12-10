@@ -1,53 +1,43 @@
 using System;
 using System.Collections.Generic;
 using C2Eat.Domain;
+using C2Eat.Services;
 using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace C2Eat.UI
 {
     /// <summary>
-    /// Start screen: app name and one button per restaurant.
-    /// Only displays data and reports the user's choice.
+    /// Start screen: app name and a map with the restaurants.
+    /// Only displays data and reports which restaurant marker was clicked.
     /// </summary>
     public sealed class RestaurantSelectionScreen : MonoBehaviour
     {
         [SerializeField] private TMP_Text titleLabel;
         [SerializeField] private TMP_Text subtitleLabel;
-        [SerializeField] private TMP_Text promptLabel;
-        [SerializeField] private RectTransform restaurantListContainer;
-        [SerializeField] private Button restaurantButtonPrefab;
+        [SerializeField] private TMP_Text attributionLabel;
+        [SerializeField] private MapView mapView;
+        [Tooltip("Zoom level when the screen opens: 15 shows most of Castelldefels.")]
+        [SerializeField] private float initialZoom = 15f;
 
-        private readonly List<Button> restaurantButtons = new List<Button>();
+        private bool locked;
 
-        public void Show(IReadOnlyList<Restaurant> restaurants, Action<Restaurant> onRestaurantSelected)
+        public void Show(IMapTileSource tileSource, IReadOnlyList<Restaurant> restaurants, GeoCoordinate initialCenter,
+            Action<Restaurant> onRestaurantClicked)
         {
             titleLabel.text = UiText.AppTitle;
             subtitleLabel.text = UiText.AppSubtitle;
-            promptLabel.text = UiText.ChooseRestaurant;
+            attributionLabel.text = UiText.MapAttribution;
 
-            foreach (Transform child in restaurantListContainer)
-                Destroy(child.gameObject);
-            restaurantButtons.Clear();
-
-            foreach (Restaurant restaurant in restaurants)
+            mapView.Initialize(tileSource, initialCenter, initialZoom);
+            mapView.ShowMarkers(restaurants, restaurant =>
             {
-                Button button = Instantiate(restaurantButtonPrefab, restaurantListContainer);
-                button.GetComponentInChildren<TMP_Text>().text = restaurant.Name;
-                button.onClick.AddListener(() =>
-                {
-                    SetButtonsInteractable(false); // avoid loading the AR scene twice
-                    onRestaurantSelected(restaurant);
-                });
-                restaurantButtons.Add(button);
-            }
+                if (!locked)
+                    onRestaurantClicked(restaurant);
+            });
         }
 
-        private void SetButtonsInteractable(bool interactable)
-        {
-            foreach (Button button in restaurantButtons)
-                button.interactable = interactable;
-        }
+        /// <summary>Ignores further marker clicks, e.g. while the next scene loads.</summary>
+        public void Lock() => locked = true;
     }
 }

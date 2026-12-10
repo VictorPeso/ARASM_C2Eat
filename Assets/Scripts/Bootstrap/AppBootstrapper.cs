@@ -1,3 +1,4 @@
+using System.IO;
 using C2Eat.Data;
 using C2Eat.Services;
 using UnityEngine;
@@ -13,6 +14,12 @@ namespace C2Eat.Bootstrap
     {
         [SerializeField] private MenuDatabase menuDatabase;
         [SerializeField] private DishModelCatalog dishModelCatalog;
+
+        [Header("Map")]
+        [Tooltip("Tile server URL with {z}, {x} and {y}. OpenStreetMap requires the attribution shown on the map.")]
+        [SerializeField] private string mapTileUrl = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+        [Tooltip("Identifies the app to the tile server, as the OpenStreetMap tile usage policy requires.")]
+        [SerializeField] private string mapUserAgent = "C2Eat/0.1 (university AR project, EETAC-UPC)";
 
         public static AppContext Context { get; private set; }
 
@@ -42,7 +49,8 @@ namespace C2Eat.Bootstrap
                 new RestaurantSelectionService(),
                 new DishSelectionService(),
                 new CartService(),
-                new SceneNavigator());
+                new SceneNavigator(),
+                new CachedMapTileSource(mapTileUrl, mapUserAgent, Path.Combine(Application.persistentDataPath, "MapTiles")));
             isOwner = true;
             DontDestroyOnLoad(gameObject);
         }

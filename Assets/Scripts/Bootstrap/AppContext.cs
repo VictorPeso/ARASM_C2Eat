@@ -14,6 +14,7 @@ namespace C2Eat.Bootstrap
         public DishSelectionService DishSelection { get; }
         public CartService Cart { get; }
         public SceneNavigator Navigator { get; }
+        public IMapTileSource MapTiles { get; }
 
         public AppContext(
             IMenuRepository menuRepository,
@@ -21,7 +22,8 @@ namespace C2Eat.Bootstrap
             RestaurantSelectionService restaurantSelection,
             DishSelectionService dishSelection,
             CartService cart,
-            SceneNavigator navigator)
+            SceneNavigator navigator,
+            IMapTileSource mapTiles)
         {
             MenuRepository = menuRepository;
             DishModels = dishModels;
@@ -29,6 +31,7 @@ namespace C2Eat.Bootstrap
             DishSelection = dishSelection;
             Cart = cart;
             Navigator = navigator;
+            MapTiles = mapTiles;
         }
     }
 }

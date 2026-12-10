@@ -9,7 +9,7 @@ namespace C2Eat.UI
     {
         public const string AppTitle = "C2Eat";
         public const string AppSubtitle = "See to Eat";
-        public const string ChooseRestaurant = "Choose a restaurant";
+        public const string MapAttribution = "© OpenStreetMap contributors";
         public const string Back = "Back";
         public const string AddToCart = "Add to cart";
         public const string YourOrder = "Your order";
