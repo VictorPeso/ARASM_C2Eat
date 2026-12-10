@@ -50,3 +50,6 @@ desktop.ini
 # Vuforia Engine package (132 MB, above GitHub's 100 MB file limit).
 # Keep a local copy in Packages/ or track it with Git LFS before pushing.
 /Packages/com.ptc.vuforia.engine-*.tgz
+
+# Sample GLB models for local testing (downloaded, not part of the app)
+/TestModels/

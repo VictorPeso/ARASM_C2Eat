@@ -27,6 +27,7 @@ namespace C2Eat.Bootstrap
                 return;
             }
 
+            dishPresenter.Initialize(new DishModelFactory(context.DishModels, context.ModelStore));
             hud.Show(LeaveRestaurant, OpenCart, AddSelectedDishToCart);
             hud.SetAddToCartEnabled(false);
             hud.SetCartItemCount(context.Cart.Cart.ItemCount);
@@ -96,14 +97,7 @@ namespace C2Eat.Bootstrap
                 return;
             }
 
-            if (!context.DishModels.TryGetModelPrefab(dish.ModelKey, out GameObject prefab))
-            {
-                Debug.LogError($"[C2Eat] No 3D model for '{dish.ModelKey}' in the Dish Model Catalog.");
-                dishPresenter.Clear();
-                return;
-            }
-
-            dishPresenter.Show(prefab);
+            dishPresenter.Show(dish);
             Debug.Log($"[C2Eat] Dish shown: {dish}");
         }
     }

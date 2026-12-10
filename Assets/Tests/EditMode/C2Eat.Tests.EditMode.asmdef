@@ -7,7 +7,8 @@
         "C2Eat.Domain",
         "C2Eat.Data",
         "C2Eat.Services",
-        "C2Eat.UI"
+        "C2Eat.UI",
+        "C2Eat.AR"
     ],
     "includePlatforms": [
         "Editor"

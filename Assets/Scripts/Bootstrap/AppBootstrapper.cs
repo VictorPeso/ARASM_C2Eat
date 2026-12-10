@@ -59,7 +59,8 @@ namespace C2Eat.Bootstrap
                 new CartService(),
                 new SceneNavigator(),
                 new CachedMapTileSource(mapTileUrl, mapUserAgent, Path.Combine(Application.persistentDataPath, "MapTiles")),
-                simulatedLocation);
+                simulatedLocation,
+                new LocalModelStore(Path.Combine(Application.persistentDataPath, LocalModelStore.DefaultFolderName)));
             isOwner = true;
             DontDestroyOnLoad(gameObject);
         }

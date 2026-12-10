@@ -4,7 +4,8 @@
     "references": [
         "C2Eat.Domain",
         "C2Eat.Services",
-        "VuforiaScripts"
+        "VuforiaScripts",
+        "glTFast"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
