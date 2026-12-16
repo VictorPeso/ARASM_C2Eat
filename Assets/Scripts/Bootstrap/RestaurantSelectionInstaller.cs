@@ -25,7 +25,7 @@ namespace C2Eat.Bootstrap
             }
 
             location = context.Location;
-            IReadOnlyList<Restaurant> restaurants = context.MenuRepository.GetRestaurants();
+            IReadOnlyList<Restaurant> restaurants = context.Menu.GetRestaurants();
             screen.Show(context.MapTiles, restaurants, InitialMapCenter(restaurants),
                 location.HasLocation ? location.CurrentLocation : (GeoCoordinate?)null,
                 query => RestaurantSearch.Find(restaurants, query), restaurant =>

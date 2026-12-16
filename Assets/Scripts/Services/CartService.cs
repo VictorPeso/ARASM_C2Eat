@@ -19,6 +19,13 @@ namespace C2Eat.Services
             Changed?.Invoke();
         }
 
+        /// <summary>Call after the restaurant edits a dish, so the cart shows its current name and price.</summary>
+        public void UpdateDish(Dish dish)
+        {
+            if (Cart.UpdateDish(dish))
+                Changed?.Invoke();
+        }
+
         public void Clear()
         {
             if (Cart.IsEmpty)

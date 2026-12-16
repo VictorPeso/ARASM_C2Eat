@@ -19,3 +19,5 @@ MonoBehaviour:
     prefab: {fileID: 8242018007808113876, guid: 0a14486b0a249354bbddb86459f39ec0, type: 3}
   - modelKey: chocolate-cake
     prefab: {fileID: 8464969654486834613, guid: 011fd11fb534f924c801365381af73fc, type: 3}
+  - modelKey: generic-dish
+    prefab: {fileID: 7037334069803639853, guid: c16c4a9a5caf8be4583c33f0af578903, type: 3}

@@ -6,12 +6,16 @@ using UnityEngine.UI;
 namespace C2Eat.UI
 {
     /// <summary>
-    /// Owner controls for the selected dish: model status, upload, restore placeholder and scale.
+    /// Owner controls for the selected dish: add and edit, model status, upload, restore placeholder and scale.
     /// Only displays state and reports button presses.
     /// </summary>
     public sealed class OwnerPanel : MonoBehaviour
     {
         [SerializeField] private TMP_Text statusLabel;
+        [SerializeField] private Button addButton;
+        [SerializeField] private TMP_Text addLabel;
+        [SerializeField] private Button editButton;
+        [SerializeField] private TMP_Text editLabel;
         [SerializeField] private Button uploadButton;
         [SerializeField] private TMP_Text uploadLabel;
         [SerializeField] private Button restoreButton;
@@ -25,13 +29,17 @@ namespace C2Eat.UI
         [SerializeField] private TMP_Text scaleResetLabel;
 
         /// <param name="onScaleStep">Called with -1 (smaller), +1 (larger) or 0 (reset).</param>
-        public void Show(Action onUpload, Action onRestore, Action<int> onScaleStep)
+        public void Show(Action onAddDish, Action onEditDish, Action onUpload, Action onRestore, Action<int> onScaleStep)
         {
+            addLabel.text = UiText.AddDish;
+            editLabel.text = UiText.EditDish;
             uploadLabel.text = UiText.UploadModel;
             restoreLabel.text = UiText.RestorePlaceholder;
             scaleTitleLabel.text = UiText.Scale;
             scaleResetLabel.text = UiText.Reset;
 
+            Bind(addButton, onAddDish);
+            Bind(editButton, onEditDish);
             Bind(uploadButton, onUpload);
             Bind(restoreButton, onRestore);
             Bind(scaleDownButton, () => onScaleStep(-1));
@@ -44,6 +52,7 @@ namespace C2Eat.UI
         public void ShowNoDishSelected()
         {
             statusLabel.text = UiText.SelectDishFirst;
+            editButton.interactable = false;
             uploadButton.interactable = false;
             restoreButton.gameObject.SetActive(false);
             scaleRow.SetActive(false);
@@ -53,6 +62,7 @@ namespace C2Eat.UI
         public void ShowDish(string dishName, bool hasUploadedModel, int scalePercent, bool uploadAvailable)
         {
             statusLabel.text = UiText.OwnerStatus(dishName, hasUploadedModel, uploadAvailable);
+            editButton.interactable = true;
             uploadButton.interactable = uploadAvailable;
             restoreButton.gameObject.SetActive(hasUploadedModel);
             scaleRow.SetActive(hasUploadedModel);

@@ -28,6 +28,18 @@ namespace C2Eat.Domain
                 lines.Add(new CartLine(dish));
         }
 
+        /// <summary>Uses the new data (e.g. the price) of a dish that may be in the cart.</summary>
+        /// <returns>False if the dish is not in the cart.</returns>
+        public bool UpdateDish(Dish dish)
+        {
+            CartLine existing = lines.FirstOrDefault(line => line.Dish.Id == dish.Id);
+            if (existing == null)
+                return false;
+
+            existing.Dish = dish;
+            return true;
+        }
+
         public void Clear() => lines.Clear();
     }
 }

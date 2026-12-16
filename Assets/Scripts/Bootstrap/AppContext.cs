@@ -1,4 +1,3 @@
-using C2Eat.Domain;
 using C2Eat.Services;
 
 namespace C2Eat.Bootstrap
@@ -8,7 +7,7 @@ namespace C2Eat.Bootstrap
     /// </summary>
     public sealed class AppContext
     {
-        public IMenuRepository MenuRepository { get; }
+        public IMenuStore Menu { get; }
         public IDishModelProvider DishModels { get; }
         public RestaurantSelectionService RestaurantSelection { get; }
         public DishSelectionService DishSelection { get; }
@@ -20,7 +19,7 @@ namespace C2Eat.Bootstrap
         public IModelFilePicker ModelFilePicker { get; }
 
         public AppContext(
-            IMenuRepository menuRepository,
+            IMenuStore menu,
             IDishModelProvider dishModels,
             RestaurantSelectionService restaurantSelection,
             DishSelectionService dishSelection,
@@ -31,7 +30,7 @@ namespace C2Eat.Bootstrap
             IModelStore modelStore,
             IModelFilePicker modelFilePicker)
         {
-            MenuRepository = menuRepository;
+            Menu = menu;
             DishModels = dishModels;
             RestaurantSelection = restaurantSelection;
             DishSelection = dishSelection;

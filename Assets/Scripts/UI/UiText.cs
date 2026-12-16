@@ -31,7 +31,17 @@ namespace C2Eat.UI
         public const string RestorePlaceholder = "Restore placeholder";
         public const string Scale = "Scale";
         public const string Reset = "Reset";
-        public const string SelectDishFirst = "Select a dish to manage its model";
+        public const string SelectDishFirst = "Select a dish to manage it, or add a new one";
+        public const string AddDish = "Add dish";
+        public const string EditDish = "Edit dish";
+        public const string DishName = "Name";
+        public const string Category = "Category";
+        public const string PriceInEuros = "Price (€)";
+        public const string AllergensToMark = "Allergens (tap to mark)";
+        public const string Cancel = "Cancel";
+        public const string Save = "Save";
+        public const string DishSaved = "Dish saved";
+        public const string CouldNotSave = "The dish could not be saved";
         public const string ChooseGlbFile = "Choose a GLB model";
         public const string LoadingModel = "Loading model...";
         public const string StartingCamera = "Starting camera...";
@@ -68,6 +78,23 @@ namespace C2Eat.UI
         }
 
         public static string AllergenName(Allergen allergen) => allergen.ToString();
+
+        public static string CategoryName(DishCategory category) =>
+            category == DishCategory.MainCourse ? "Main course" : category.ToString();
+
+        public static string DescriptionWithCount(int length, int maximum) => $"Description ({length}/{maximum})";
+
+        public static string DishError(DishDetailsError error)
+        {
+            switch (error)
+            {
+                case DishDetailsError.NameMissing: return "Enter a name";
+                case DishDetailsError.NameTooLong: return $"The name can have up to {DishDetails.MaxNameLength} characters";
+                case DishDetailsError.PriceInvalid: return "Enter a price between 0 and 999.99, e.g. 7.50";
+                case DishDetailsError.DescriptionTooLong: return $"The description can have up to {DishDetails.MaxDescriptionLength} characters";
+                default: return string.Empty;
+            }
+        }
 
         public static string DishAdded(string dishName) => $"{dishName} added";
     }

@@ -52,7 +52,8 @@ namespace C2Eat.Bootstrap
 
             simulatedLocation = new SimulatedLocationProvider(new GeoCoordinate(simulatedLatitude, simulatedLongitude));
             Context = new AppContext(
-                new ScriptableObjectMenuRepository(menuDatabase),
+                new LocalMenuStore(new ScriptableObjectMenuRepository(menuDatabase),
+                    Path.Combine(Application.persistentDataPath, LocalMenuStore.DefaultFileName)),
                 dishModelCatalog,
                 new RestaurantSelectionService(),
                 new DishSelectionService(),

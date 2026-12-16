@@ -1,3 +1,5 @@
+using System;
+using System.IO;
 using C2Eat.AR;
 using C2Eat.Domain;
 using C2Eat.Services;
@@ -19,10 +21,12 @@ namespace C2Eat.Bootstrap
         [SerializeField] private ToastMessage toast;
         [SerializeField] private ModeToggle modeToggle;
         [SerializeField] private OwnerPanel ownerPanel;
+        [SerializeField] private DishForm dishForm;
         [SerializeField] private ARTrackingMonitor trackingMonitor;
         [SerializeField] private StatusBanner statusBanner;
 
         private AppContext context;
+        private Restaurant restaurant;
         private bool ownerMode;
 
         private void Start()
@@ -37,18 +41,19 @@ namespace C2Eat.Bootstrap
             dishPresenter.Initialize(new DishModelFactory(context.DishModels, context.ModelStore));
             hud.Show(LeaveRestaurant, OpenCart, AddSelectedDishToCart, ShowSelectedDishInfo);
             modeToggle.Show(ownerMode, SetOwnerMode);
-            ownerPanel.Show(UploadModelForSelectedDish, RestorePlaceholderForSelectedDish, StepModelScale);
+            ownerPanel.Show(AddDish, EditSelectedDish, UploadModelForSelectedDish, RestorePlaceholderForSelectedDish, StepModelScale);
             SetOwnerMode(false); // every visit starts in Customer mode
             hud.SetDishActionsEnabled(false);
             hud.SetCartItemCount(context.Cart.Cart.ItemCount);
             cartPopup.Hide();
             dishInfoPanel.Hide();
+            dishForm.Hide();
             context.Cart.Changed += OnCartChanged;
             trackingMonitor.Changed += RefreshStatus;
             dishPresenter.LoadingChanged += RefreshStatus;
             RefreshStatus();
 
-            Restaurant restaurant = context.RestaurantSelection.SelectedRestaurant;
+            restaurant = context.RestaurantSelection.SelectedRestaurant;
             if (restaurant == null)
             {
                 Debug.LogWarning("[C2Eat] AR menu opened without a selected restaurant.");
@@ -59,7 +64,7 @@ namespace C2Eat.Bootstrap
 
             context.DishSelection.Clear(); // no dish shown until the user picks one
             context.DishSelection.SelectionChanged += OnDishSelectionChanged;
-            dishSelector.Show(context.MenuRepository.GetDishes(restaurant.Id), context.DishSelection.Select);
+            ShowMenu();
         }
 
         private void OnDestroy()
@@ -82,6 +87,9 @@ namespace C2Eat.Bootstrap
                 trackingMonitor.IsMarkerTracked, dishPresenter.IsLoading, out string text, out bool busy);
             statusBanner.Show(text, busy);
         }
+
+        private void ShowMenu() =>
+            dishSelector.Show(context.Menu.GetDishes(restaurant.Id), context.DishSelection.Select);
 
         private void LeaveRestaurant()
         {
@@ -179,6 +187,38 @@ namespace C2Eat.Bootstrap
             bool hasUpload = context.ModelStore.TryGetModel(dish.Id, out StoredModel model);
             ownerPanel.ShowDish(dish.Name, hasUpload, ModelScale.ToPercent(hasUpload ? model.Scale : ModelScale.Default),
                 context.ModelFilePicker.IsAvailable);
+        }
+
+        private void AddDish() =>
+            dishForm.Show(null, details => SaveDish(() => context.Menu.AddDish(restaurant.Id, details)));
+
+        private void EditSelectedDish()
+        {
+            Dish dish = context.DishSelection.SelectedDish;
+            if (dish != null)
+                dishForm.Show(dish, details => SaveDish(() => context.Menu.UpdateDish(restaurant.Id, dish.Id, details)));
+        }
+
+        private void SaveDish(Func<Dish> save)
+        {
+            Dish dish;
+            try
+            {
+                dish = save();
+            }
+            catch (Exception exception) when (exception is IOException || exception is UnauthorizedAccessException)
+            {
+                Debug.LogException(exception);
+                dishForm.ShowError(UiText.CouldNotSave); // the form stays open with what was typed
+                return;
+            }
+
+            Debug.Log($"[C2Eat] Dish saved: {dish}");
+            dishForm.Hide();
+            context.Cart.UpdateDish(dish);
+            ShowMenu();
+            context.DishSelection.Select(dish);
+            toast.Show(UiText.DishSaved);
         }
 
         private void UploadModelForSelectedDish()
