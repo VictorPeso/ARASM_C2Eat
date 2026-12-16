@@ -1,5 +1,6 @@
 using System;
 using System.Globalization;
+using C2Eat.Domain;
 
 namespace C2Eat.UI
 {
@@ -17,6 +18,9 @@ namespace C2Eat.UI
         public const string ComingSoon = "Coming soon";
         public const string Back = "Back";
         public const string AddToCart = "Add to cart";
+        public const string Info = "Info";
+        public const string Allergens = "Allergens";
+        public const string NoAllergensDeclared = "No allergens declared";
         public const string YourOrder = "Your order";
         public const string EmptyCart = "Your cart is empty";
         public const string Total = "Total";
@@ -62,6 +66,8 @@ namespace C2Eat.UI
             string status = $"<b>{dishName}</b> · {model}";
             return uploadAvailable ? status : status + "\n<size=80%>Upload not available on this device</size>";
         }
+
+        public static string AllergenName(Allergen allergen) => allergen.ToString();
 
         public static string DishAdded(string dishName) => $"{dishName} added";
     }

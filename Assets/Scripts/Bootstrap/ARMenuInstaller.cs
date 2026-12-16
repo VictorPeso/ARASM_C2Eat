@@ -15,6 +15,7 @@ namespace C2Eat.Bootstrap
         [SerializeField] private DishSelectorBar dishSelector;
         [SerializeField] private DishPresenter dishPresenter;
         [SerializeField] private CartPopup cartPopup;
+        [SerializeField] private DishInfoPanel dishInfoPanel;
         [SerializeField] private ToastMessage toast;
         [SerializeField] private ModeToggle modeToggle;
         [SerializeField] private OwnerPanel ownerPanel;
@@ -34,13 +35,14 @@ namespace C2Eat.Bootstrap
             }
 
             dishPresenter.Initialize(new DishModelFactory(context.DishModels, context.ModelStore));
-            hud.Show(LeaveRestaurant, OpenCart, AddSelectedDishToCart);
+            hud.Show(LeaveRestaurant, OpenCart, AddSelectedDishToCart, ShowSelectedDishInfo);
             modeToggle.Show(ownerMode, SetOwnerMode);
             ownerPanel.Show(UploadModelForSelectedDish, RestorePlaceholderForSelectedDish, StepModelScale);
             SetOwnerMode(false); // every visit starts in Customer mode
-            hud.SetAddToCartEnabled(false);
+            hud.SetDishActionsEnabled(false);
             hud.SetCartItemCount(context.Cart.Cart.ItemCount);
             cartPopup.Hide();
+            dishInfoPanel.Hide();
             context.Cart.Changed += OnCartChanged;
             trackingMonitor.Changed += RefreshStatus;
             dishPresenter.LoadingChanged += RefreshStatus;
@@ -73,6 +75,9 @@ namespace C2Eat.Bootstrap
 
         private void RefreshStatus()
         {
+            if (statusBanner == null)
+                return; // Vuforia still reports changes while the scene is being destroyed
+
             ARStatus.For(trackingMonitor.IsCameraRunning, context.DishSelection.SelectedDish != null,
                 trackingMonitor.IsMarkerTracked, dishPresenter.IsLoading, out string text, out bool busy);
             statusBanner.Show(text, busy);
@@ -95,6 +100,13 @@ namespace C2Eat.Bootstrap
             Debug.Log($"[C2Eat] Added to cart: {dish} (items: {context.Cart.Cart.ItemCount}, total: {context.Cart.Cart.Total})");
         }
 
+        private void ShowSelectedDishInfo()
+        {
+            Dish dish = context.DishSelection.SelectedDish;
+            if (dish != null)
+                dishInfoPanel.Show(dish);
+        }
+
         private void OpenCart()
         {
             cartPopup.Show(context.Cart.Cart.Lines, context.Cart.Cart.Total);
@@ -110,15 +122,19 @@ namespace C2Eat.Bootstrap
         private void OnDishSelectionChanged(Dish dish)
         {
             dishSelector.SetSelected(dish);
-            hud.SetAddToCartEnabled(dish != null);
+            hud.SetDishActionsEnabled(dish != null);
             RefreshOwnerPanel();
             RefreshStatus();
 
             if (dish == null)
             {
+                dishInfoPanel.Hide();
                 dishPresenter.Clear();
                 return;
             }
+
+            if (dishInfoPanel.IsOpen)
+                dishInfoPanel.Show(dish); // keep it open, now for the new dish
 
             ShowDishModel(dish, null);
             Debug.Log($"[C2Eat] Dish shown: {dish}");
@@ -140,7 +156,10 @@ namespace C2Eat.Bootstrap
             hud.SetOwnerMode(enabled);
             ownerPanel.SetVisible(enabled);
             if (enabled)
+            {
                 cartPopup.Hide();
+                dishInfoPanel.Hide();
+            }
             RefreshOwnerPanel();
             Debug.Log($"[C2Eat] {(enabled ? "Owner" : "Customer")} mode");
         }

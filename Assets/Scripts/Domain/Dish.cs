@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace C2Eat.Domain
 {
@@ -14,7 +16,14 @@ namespace C2Eat.Domain
         public decimal Price { get; }
         public string ModelKey { get; }
 
-        public Dish(string id, string name, DishCategory category, decimal price, string modelKey)
+        /// <summary>Short text for the customer; empty if there is none.</summary>
+        public string Description { get; }
+
+        /// <summary>Declared allergens, without repeats and in the order of <see cref="Allergen"/>.</summary>
+        public IReadOnlyList<Allergen> Allergens { get; }
+
+        public Dish(string id, string name, DishCategory category, decimal price, string modelKey,
+            string description = null, IEnumerable<Allergen> allergens = null)
         {
             if (string.IsNullOrWhiteSpace(id))
                 throw new ArgumentException("Dish id is required.", nameof(id));
@@ -30,6 +39,8 @@ namespace C2Eat.Domain
             Category = category;
             Price = price;
             ModelKey = modelKey;
+            Description = description?.Trim() ?? string.Empty;
+            Allergens = (allergens ?? Enumerable.Empty<Allergen>()).Distinct().OrderBy(a => a).ToArray();
         }
 
         public override string ToString() => $"{Name} ({Id})";

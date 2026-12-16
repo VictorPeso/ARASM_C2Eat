@@ -17,3 +17,5 @@ MonoBehaviour:
   category: 0
   price: 7.5
   modelKey: caesar-salad
+  description: Romaine lettuce, crunchy croutons and parmesan with a creamy anchovy dressing.
+  allergens: 0000000002000000030000000600000009000000

@@ -4,6 +4,7 @@ using System.Linq;
 using C2Eat.Data;
 using C2Eat.Domain;
 using C2Eat.Services;
+using C2Eat.UI;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -137,6 +138,58 @@ namespace C2Eat.Tests.EditMode
             var catalog = LoadAsset<DishModelCatalog>(CatalogPath);
             var duplicates = catalog.Entries.GroupBy(e => e.modelKey).Where(g => g.Count() > 1).Select(g => g.Key).ToList();
             CollectionAssert.IsEmpty(duplicates, "Duplicate model keys in the catalog.");
+        }
+
+        [Test]
+        public void Dish_WithoutDetails_HasEmptyDescriptionAndAllergens()
+        {
+            var dish = new Dish("d", "Dish", DishCategory.Starter, 1m, "model");
+
+            Assert.AreEqual(string.Empty, dish.Description);
+            CollectionAssert.IsEmpty(dish.Allergens);
+        }
+
+        [Test]
+        public void Dish_AllergensAreUniqueAndOrdered()
+        {
+            var dish = new Dish("d", "Dish", DishCategory.Starter, 1m, "model", " Tasty ",
+                new[] { Allergen.Molluscs, Allergen.Gluten, Allergen.Molluscs });
+
+            Assert.AreEqual("Tasty", dish.Description);
+            CollectionAssert.AreEqual(new[] { Allergen.Gluten, Allergen.Molluscs }, dish.Allergens);
+        }
+
+        [Test]
+        public void Definition_PassesDescriptionAndAllergensToTheDish()
+        {
+            DishDefinition definition = CreateDish("a", 1f);
+            definition.Configure("a", "A", DishCategory.Dessert, 1f, "model", "Sweet", Allergen.Milk);
+
+            Dish dish = definition.ToDomain();
+
+            Assert.AreEqual("Sweet", dish.Description);
+            CollectionAssert.AreEqual(new[] { Allergen.Milk }, dish.Allergens);
+        }
+
+        [Test]
+        public void ProjectData_EveryDishHasADescription()
+        {
+            var repository = new ScriptableObjectMenuRepository(LoadAsset<MenuDatabase>(MenuDatabasePath));
+
+            foreach (Dish dish in repository.GetDishes("eetac-dining-hall"))
+                Assert.IsNotEmpty(dish.Description, dish.Name);
+        }
+
+        [Test]
+        public void ProjectData_EveryAllergenHasItsOwnIcon()
+        {
+            var icons = LoadAsset<AllergenIconSet>("Assets/Data/AllergenIcons.asset");
+            var all = (Allergen[])Enum.GetValues(typeof(Allergen));
+
+            Assert.AreEqual(14, all.Length);
+            foreach (Allergen allergen in all)
+                Assert.IsNotNull(icons.GetIcon(allergen), allergen.ToString());
+            CollectionAssert.AllItemsAreUnique(all.Select(icons.GetIcon));
         }
 
         private static T LoadAsset<T>(string path) where T : Object

@@ -17,3 +17,5 @@ MonoBehaviour:
   category: 1
   price: 12.9
   modelKey: paella
+  description: Saffron rice simmered in fish stock with prawns, mussels and squid.
+  allergens: 01000000030000000d000000

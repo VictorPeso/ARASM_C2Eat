@@ -17,3 +17,5 @@ MonoBehaviour:
   category: 2
   price: 5.5
   modelKey: chocolate-cake
+  description: Moist dark chocolate sponge layered with chocolate cream.
+  allergens: 000000000200000006000000

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using C2Eat.Domain;
 using UnityEngine;
 
@@ -23,16 +24,24 @@ namespace C2Eat.Data
         [Tooltip("Key of the 3D model in the Dish Model Catalog.")]
         [SerializeField] private string modelKey;
 
-        public Dish ToDomain() =>
-            new Dish(id, displayName, category, Math.Round((decimal)price, 2), modelKey);
+        [TextArea]
+        [SerializeField] private string description;
 
-        internal void Configure(string newId, string newDisplayName, DishCategory newCategory, float newPrice, string newModelKey)
+        [SerializeField] private List<Allergen> allergens = new List<Allergen>();
+
+        public Dish ToDomain() =>
+            new Dish(id, displayName, category, Math.Round((decimal)price, 2), modelKey, description, allergens);
+
+        internal void Configure(string newId, string newDisplayName, DishCategory newCategory, float newPrice, string newModelKey,
+            string newDescription = "", params Allergen[] newAllergens)
         {
             id = newId;
             displayName = newDisplayName;
             category = newCategory;
             price = newPrice;
             modelKey = newModelKey;
+            description = newDescription;
+            allergens = new List<Allergen>(newAllergens);
         }
     }
 }
