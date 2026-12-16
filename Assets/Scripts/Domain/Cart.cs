@@ -40,6 +40,9 @@ namespace C2Eat.Domain
             return true;
         }
 
+        /// <returns>False if the dish is not in the cart.</returns>
+        public bool RemoveDish(string dishId) => lines.RemoveAll(line => line.Dish.Id == dishId) > 0;
+
         public void Clear() => lines.Clear();
     }
 }

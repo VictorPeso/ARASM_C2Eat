@@ -34,6 +34,12 @@ namespace C2Eat.UI
         public const string SelectDishFirst = "Select a dish to manage it, or add a new one";
         public const string AddDish = "Add dish";
         public const string EditDish = "Edit dish";
+        public const string DeleteDish = "Delete dish";
+        public const string Delete = "Delete";
+        public const string DeleteDishMessage = "It will be removed from the menu, together with its uploaded 3D model.";
+        public const string RestoreOriginalMenu = "Restore original menu";
+        public const string Restore = "Restore";
+        public const string RestoreOriginalMenuMessage = "The original dishes will return as they were, without your edits. Dishes you added are kept.";
         public const string DishName = "Name";
         public const string Category = "Category";
         public const string PriceInEuros = "Price (€)";
@@ -42,6 +48,9 @@ namespace C2Eat.UI
         public const string Save = "Save";
         public const string DishSaved = "Dish saved";
         public const string CouldNotSave = "The dish could not be saved";
+        public const string DishDeleted = "Dish deleted";
+        public const string OriginalMenuRestored = "Original menu restored";
+        public const string CouldNotChangeMenu = "The menu could not be changed";
         public const string ChooseGlbFile = "Choose a GLB model";
         public const string LoadingModel = "Loading model...";
         public const string StartingCamera = "Starting camera...";
@@ -95,6 +104,8 @@ namespace C2Eat.UI
                 default: return string.Empty;
             }
         }
+
+        public static string DeleteDishQuestion(string dishName) => $"Delete {dishName}?";
 
         public static string DishAdded(string dishName) => $"{dishName} added";
     }

@@ -106,6 +106,52 @@ namespace C2Eat.Tests.EditMode
         }
 
         [Test]
+        public void RemovedDishes_StayRemovedAfterReopening()
+        {
+            LocalMenuStore store = OpenStore();
+            Dish flan = store.AddDish("r1", Details("Flan"));
+            store.UpdateDish("r1", "salad", Details("Greek Salad"));
+
+            store.RemoveDish("r1", "salad");
+            store.RemoveDish("r1", flan.Id);
+
+            CollectionAssert.AreEqual(new[] { "paella" }, OpenStore().GetDishes("r1").Select(d => d.Id));
+            Assert.Throws<KeyNotFoundException>(() => store.RemoveDish("r1", "salad"));
+        }
+
+        [Test]
+        public void RestoringOriginalDishes_UndoesChangesAndKeepsAddedDishes()
+        {
+            LocalMenuStore store = OpenStore();
+            store.AddDish("r1", Details("Flan"));
+            Assert.IsFalse(store.HasOriginalDishChanges("r1"), "Added dishes are not changes to the originals");
+            store.RemoveDish("r1", "salad");
+            store.UpdateDish("r1", "paella", Details("Black Rice"));
+            Assert.IsTrue(store.HasOriginalDishChanges("r1"));
+
+            store.RestoreOriginalDishes("r1");
+
+            CollectionAssert.AreEqual(new[] { "Salad", "Paella", "Flan" }, OpenStore().GetDishes("r1").Select(d => d.Name));
+            Assert.IsFalse(store.HasOriginalDishChanges("r1"));
+        }
+
+        [Test]
+        public void Cart_DropsTheDeletedDish()
+        {
+            var cart = new CartService();
+            int changes = 0;
+            cart.Add(new Dish("a", "A", DishCategory.Starter, 5m, "m"));
+            cart.Add(new Dish("b", "B", DishCategory.Starter, 2m, "m"));
+            cart.Changed += () => changes++;
+
+            cart.RemoveDish("a");
+            cart.RemoveDish("not-in-cart");
+
+            Assert.AreEqual(2m, cart.Cart.Total);
+            Assert.AreEqual(1, changes);
+        }
+
+        [Test]
         public void DamagedFile_ShowsTheOriginalMenu()
         {
             Directory.CreateDirectory(folder);

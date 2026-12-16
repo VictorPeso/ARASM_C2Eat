@@ -10,8 +10,8 @@ namespace C2Eat.Services
 {
     /// <summary>
     /// <see cref="IMenuStore"/> that keeps the restaurant's changes in a JSON file on the local disk.
-    /// The original menu is never modified: saved dishes replace originals with the same id, and the rest
-    /// are appended in the order they were added. The file is re-read on every query, so a change that
+    /// The original menu is never modified: saved dishes replace originals with the same id, the rest
+    /// are appended in the order they were added, and removed originals are only hidden. The file is re-read on every query, so a change that
     /// could not be written is never shown as saved.
     /// </summary>
     public sealed class LocalMenuStore : IMenuStore
@@ -42,6 +42,7 @@ namespace C2Eat.Services
             if (menu == null)
                 return dishes;
 
+            dishes.RemoveAll(d => menu.removedDishIds.Contains(d.Id));
             foreach (SavedDish savedDish in menu.dishes)
             {
                 if (!savedDish.TryToDomain(out Dish dish))
@@ -68,9 +69,55 @@ namespace C2Eat.Services
 
         public Dish UpdateDish(string restaurantId, string dishId, DishDetails details)
         {
-            Dish current = GetDishes(restaurantId).FirstOrDefault(d => d.Id == dishId)
-                ?? throw new KeyNotFoundException($"Restaurant '{restaurantId}' has no dish '{dishId}'.");
+            Dish current = FindDish(restaurantId, dishId);
             return Save(restaurantId, current.Id, current.ModelKey, details);
+        }
+
+        public void RemoveDish(string restaurantId, string dishId)
+        {
+            FindDish(restaurantId, dishId); // throws if it does not exist
+
+            SavedMenus saved = Read();
+            SavedMenu menu = GetOrAddMenu(saved, restaurantId);
+            menu.dishes.RemoveAll(d => d.id == dishId);
+            if (IsOriginal(restaurantId, dishId))
+                menu.removedDishIds.Add(dishId);
+            Write(saved);
+        }
+
+        public bool HasOriginalDishChanges(string restaurantId)
+        {
+            SavedMenu menu = Read().restaurants.Find(r => r.restaurantId == restaurantId);
+            return menu != null
+                && (menu.removedDishIds.Count > 0 || menu.dishes.Exists(d => IsOriginal(restaurantId, d.id)));
+        }
+
+        public void RestoreOriginalDishes(string restaurantId)
+        {
+            SavedMenus saved = Read();
+            SavedMenu menu = GetOrAddMenu(saved, restaurantId);
+            menu.removedDishIds.Clear();
+            menu.dishes.RemoveAll(d => IsOriginal(restaurantId, d.id));
+            Write(saved);
+        }
+
+        private bool IsOriginal(string restaurantId, string dishId) =>
+            originalMenu.GetDishes(restaurantId).Any(d => d.Id == dishId);
+
+        private Dish FindDish(string restaurantId, string dishId) =>
+            GetDishes(restaurantId).FirstOrDefault(d => d.Id == dishId)
+                ?? throw new KeyNotFoundException($"Restaurant '{restaurantId}' has no dish '{dishId}'.");
+
+        private static SavedMenu GetOrAddMenu(SavedMenus saved, string restaurantId)
+        {
+            SavedMenu menu = saved.restaurants.Find(r => r.restaurantId == restaurantId);
+            if (menu == null)
+            {
+                menu = new SavedMenu { restaurantId = restaurantId };
+                saved.restaurants.Add(menu);
+            }
+
+            return menu;
         }
 
         private Dish Save(string restaurantId, string dishId, string modelKey, DishDetails details)
@@ -81,13 +128,7 @@ namespace C2Eat.Services
             var dish = new Dish(dishId, details.Name, details.Category, details.Price, modelKey, details.Description, details.Allergens);
 
             SavedMenus saved = Read();
-            SavedMenu menu = saved.restaurants.Find(r => r.restaurantId == restaurantId);
-            if (menu == null)
-            {
-                menu = new SavedMenu { restaurantId = restaurantId };
-                saved.restaurants.Add(menu);
-            }
-
+            SavedMenu menu = GetOrAddMenu(saved, restaurantId);
             int index = menu.dishes.FindIndex(d => d.id == dishId);
             if (index >= 0)
                 menu.dishes[index] = new SavedDish(dish);
@@ -131,6 +172,7 @@ namespace C2Eat.Services
         {
             public string restaurantId;
             public List<SavedDish> dishes = new List<SavedDish>();
+            public List<string> removedDishIds = new List<string>(); // originals only
         }
 
         [Serializable]

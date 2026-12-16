@@ -26,6 +26,13 @@ namespace C2Eat.Services
                 Changed?.Invoke();
         }
 
+        /// <summary>Call after the restaurant deletes a dish, since it can no longer be ordered.</summary>
+        public void RemoveDish(string dishId)
+        {
+            if (Cart.RemoveDish(dishId))
+                Changed?.Invoke();
+        }
+
         public void Clear()
         {
             if (Cart.IsEmpty)

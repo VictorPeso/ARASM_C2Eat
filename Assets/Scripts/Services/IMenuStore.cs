@@ -12,5 +12,13 @@ namespace C2Eat.Services
 
         /// <summary>Replaces a dish's details. Its id, model and place in the menu stay the same.</summary>
         Dish UpdateDish(string restaurantId, string dishId, DishDetails details);
+
+        void RemoveDish(string restaurantId, string dishId);
+
+        /// <summary>True if any original dish was edited or removed.</summary>
+        bool HasOriginalDishChanges(string restaurantId);
+
+        /// <summary>Brings back the original dishes as they were. Dishes added by the restaurant are kept.</summary>
+        void RestoreOriginalDishes(string restaurantId);
     }
 }

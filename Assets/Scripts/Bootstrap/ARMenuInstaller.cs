@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using C2Eat.AR;
 using C2Eat.Domain;
 using C2Eat.Services;
@@ -22,6 +23,7 @@ namespace C2Eat.Bootstrap
         [SerializeField] private ModeToggle modeToggle;
         [SerializeField] private OwnerPanel ownerPanel;
         [SerializeField] private DishForm dishForm;
+        [SerializeField] private ConfirmDialog confirmDialog;
         [SerializeField] private ARTrackingMonitor trackingMonitor;
         [SerializeField] private StatusBanner statusBanner;
 
@@ -41,13 +43,15 @@ namespace C2Eat.Bootstrap
             dishPresenter.Initialize(new DishModelFactory(context.DishModels, context.ModelStore));
             hud.Show(LeaveRestaurant, OpenCart, AddSelectedDishToCart, ShowSelectedDishInfo);
             modeToggle.Show(ownerMode, SetOwnerMode);
-            ownerPanel.Show(AddDish, EditSelectedDish, UploadModelForSelectedDish, RestorePlaceholderForSelectedDish, StepModelScale);
+            ownerPanel.Show(AddDish, EditSelectedDish, AskToDeleteSelectedDish, AskToRestoreMenu,
+                UploadModelForSelectedDish, RestorePlaceholderForSelectedDish, StepModelScale);
             SetOwnerMode(false); // every visit starts in Customer mode
             hud.SetDishActionsEnabled(false);
             hud.SetCartItemCount(context.Cart.Cart.ItemCount);
             cartPopup.Hide();
             dishInfoPanel.Hide();
             dishForm.Hide();
+            confirmDialog.Hide();
             context.Cart.Changed += OnCartChanged;
             trackingMonitor.Changed += RefreshStatus;
             dishPresenter.LoadingChanged += RefreshStatus;
@@ -174,8 +178,10 @@ namespace C2Eat.Bootstrap
 
         private void RefreshOwnerPanel()
         {
-            if (!ownerMode)
+            if (!ownerMode || restaurant == null)
                 return;
+
+            ownerPanel.SetRestoreMenuEnabled(context.Menu.HasOriginalDishChanges(restaurant.Id));
 
             Dish dish = context.DishSelection.SelectedDish;
             if (dish == null)
@@ -206,7 +212,7 @@ namespace C2Eat.Bootstrap
             {
                 dish = save();
             }
-            catch (Exception exception) when (exception is IOException || exception is UnauthorizedAccessException)
+            catch (Exception exception) when (IsStorageError(exception))
             {
                 Debug.LogException(exception);
                 dishForm.ShowError(UiText.CouldNotSave); // the form stays open with what was typed
@@ -220,6 +226,73 @@ namespace C2Eat.Bootstrap
             context.DishSelection.Select(dish);
             toast.Show(UiText.DishSaved);
         }
+
+        private void AskToDeleteSelectedDish()
+        {
+            Dish dish = context.DishSelection.SelectedDish;
+            if (dish != null)
+                confirmDialog.Show(UiText.DeleteDishQuestion(dish.Name), UiText.DeleteDishMessage, UiText.Delete, () => DeleteDish(dish));
+        }
+
+        private void DeleteDish(Dish dish)
+        {
+            if (!TryChangeMenu(() => context.Menu.RemoveDish(restaurant.Id, dish.Id)))
+                return;
+
+            try
+            {
+                context.ModelStore.RemoveModel(dish.Id);
+            }
+            catch (Exception exception) when (IsStorageError(exception))
+            {
+                Debug.LogException(exception); // the dish is already gone; only an unused file is left behind
+            }
+
+            Debug.Log($"[C2Eat] Dish deleted: {dish}");
+            context.Cart.RemoveDish(dish.Id);
+            context.DishSelection.Clear();
+            ShowMenu();
+            toast.Show(UiText.DishDeleted);
+        }
+
+        private void AskToRestoreMenu() =>
+            confirmDialog.Show(UiText.RestoreOriginalMenu, UiText.RestoreOriginalMenuMessage, UiText.Restore, RestoreMenu);
+
+        private void RestoreMenu()
+        {
+            if (!TryChangeMenu(() => context.Menu.RestoreOriginalDishes(restaurant.Id)))
+                return;
+
+            Debug.Log("[C2Eat] Original menu restored");
+            foreach (Dish dish in context.Menu.GetDishes(restaurant.Id))
+                context.Cart.UpdateDish(dish);
+
+            string selectedId = context.DishSelection.SelectedDish?.Id;
+            ShowMenu();
+            if (selectedId != null)
+                context.DishSelection.Select(context.Menu.GetDishes(restaurant.Id).First(d => d.Id == selectedId));
+            RefreshOwnerPanel();
+            toast.Show(UiText.OriginalMenuRestored);
+        }
+
+        /// <returns>False, after telling the user, if the change could not be written.</returns>
+        private bool TryChangeMenu(Action change)
+        {
+            try
+            {
+                change();
+                return true;
+            }
+            catch (Exception exception) when (IsStorageError(exception))
+            {
+                Debug.LogException(exception);
+                toast.Show(UiText.CouldNotChangeMenu);
+                return false;
+            }
+        }
+
+        private static bool IsStorageError(Exception exception) =>
+            exception is IOException || exception is UnauthorizedAccessException;
 
         private void UploadModelForSelectedDish()
         {
